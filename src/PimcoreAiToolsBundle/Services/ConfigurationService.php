@@ -38,7 +38,7 @@ final class ConfigurationService
     public function getObjectConfiguration(string $className, string $fieldName, string $type): array
     {
         $list = new AiObjectConfiguration\Listing();
-        $list->setCondition('`className` LIKE "%' . $className . '%" AND `fieldName` LIKE "%' . $fieldName . '%" AND `type` = "' . $type . '"');
+        $list->setCondition('`className` LIKE ? AND `fieldName` LIKE ? AND `type` = ?', ['%' . $this->escapeLike($className) . '%', '%' . $this->escapeLike($fieldName) . '%', $type]);
         $list->load();
 
         $configuration = $list->getData()[0]->getData();
@@ -70,7 +70,7 @@ final class ConfigurationService
     public function getTranslationObjectConfiguration(string $className): ?array
     {
         $list = new AiTranslationObjectConfiguration\Listing();
-        $list->setCondition('`className` LIKE "%' . $className . '%"');
+        $list->setCondition('`className` LIKE ?', ['%' . $this->escapeLike($className) . '%']);
         $list->load();
 
         if (empty($list->getData())) {
@@ -99,7 +99,7 @@ final class ConfigurationService
     public function getEditableConfiguration(string $areabrick, string $editable, string $type): array
     {
         $list = new AiEditableConfiguration\Listing();
-        $list->setCondition('`areabrick` LIKE "%' . $areabrick . '%" AND `editable` LIKE "%' . $editable . '%" AND `type` = "' . $type . '"');
+        $list->setCondition('`areabrick` LIKE ? AND `editable` LIKE ? AND `type` = ?', ['%' . $this->escapeLike($areabrick) . '%', '%' . $this->escapeLike($editable) . '%', $type]);
         $list->load();
 
         $configuration = $list->getData()[0]->getData();
@@ -135,7 +135,7 @@ final class ConfigurationService
     public function getFrontendConfiguration(string $name, string $type, bool $isRefineText = false): array
     {
         $list = new AiFrontendConfiguration\Listing();
-        $list->setCondition('`name` LIKE "%' . $name . '%" AND `type` = "' . $type . '"');
+        $list->setCondition('`name` LIKE ? AND `type` = ?', ['%' . $this->escapeLike($name) . '%', $type]);
         $list->load();
 
         $configuration = $list->getData()[0]->getData();
@@ -165,6 +165,14 @@ final class ConfigurationService
             'prompt' => $configuration['prompt'],
             'options' => $optionsArray,
         ];
+    }
+
+    /**
+     * Escape LIKE wildcards (%, _) and the escape char so user input is matched literally.
+     */
+    private function escapeLike(string $value): string
+    {
+        return \addcslashes($value, '\\%_');
     }
 
     private function getOptionsArray(?string $optionsString = null): ?array
