@@ -103,19 +103,25 @@ export default {
       fetch('/pimcore-ai-tools/prompts/text', {
         method: 'POST',
         body: formData,
-      }).then((response) => response.json().then((data) => ({ ok: response.ok, data }))).then(({ ok, data }) => {
+      }).then((response) => response.json().then(
+        (data) => ({ ok: response.ok, data }),
+        () => ({ ok: response.ok, data: null }),
+      )).then(({ ok, data }) => {
         // Remove spinner
         addClass(this.spinner, 'uk-hidden');
 
         // On an error response show a readable message instead of rendering "undefined"
         if (!ok || !data || typeof data.result !== 'string') {
+          // Error state: clear any earlier result so the Accept button (guarded on
+          // resultText) cannot insert stale or error content into the textarea.
+          this.resultText = null;
           this.textContainer.textContent = (data && data.error) ? data.error : 'An error occurred.';
           UIkit.modal(this.modal).show();
           return;
         }
 
-        // Set result in modal and show it
-        this.textContainer.innerHTML = data.result;
+        // Set result in modal and show it (textContent: the public result is plain text)
+        this.textContainer.textContent = data.result;
         UIkit.modal(this.modal).show();
 
         // Save result

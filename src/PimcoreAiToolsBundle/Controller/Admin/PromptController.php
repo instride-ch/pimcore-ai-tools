@@ -18,6 +18,8 @@ namespace Instride\Bundle\PimcoreAiToolsBundle\Controller\Admin;
 use Instride\Bundle\PimcoreAiToolsBundle\Services\ConfigurationService;
 use Instride\Bundle\PimcoreAiToolsBundle\Services\PromptService;
 use Pimcore\Controller\UserAwareController;
+use Symfony\Component\HtmlSanitizer\HtmlSanitizer;
+use Symfony\Component\HtmlSanitizer\HtmlSanitizerConfig;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -50,8 +52,10 @@ final class PromptController extends UserAwareController
         $type = $request->get('type');
         $promptType = $request->get('promptType');
 
-        if ($text !== null && !\is_string($text)) {
-            return $this->json(['error' => 'Invalid text'], Response::HTTP_BAD_REQUEST);
+        if (($text !== null && !\is_string($text))
+            || ($type !== null && !\is_string($type))
+            || ($promptType !== null && !\is_string($promptType))) {
+            return $this->json(['error' => 'Invalid request'], Response::HTTP_BAD_REQUEST);
         }
 
         $configuration = $this->getConfiguration((string) $type, (string) $promptType, $request);
@@ -63,27 +67,44 @@ final class PromptController extends UserAwareController
         $result = $this->promptService->getText($configuration['provider'], $prompt, $configuration['options']);
 
         return $this->json([
-            'result' => $result,
+            'result' => $this->sanitizeHtml((string) $result),
             'id' => $id,
         ]);
+    }
+
+    /**
+     * Sanitize AI generated HTML before it is inserted into the WYSIWYG editor via
+     * editable.innerHTML, which executes in the admin origin. Allows safe formatting markup
+     * and strips scripts, event handlers and javascript: URLs (defence against a prompt
+     * injection steering the model to emit active content).
+     */
+    private function sanitizeHtml(string $html): string
+    {
+        $sanitizer = new HtmlSanitizer((new HtmlSanitizerConfig())->allowSafeElements());
+
+        return $sanitizer->sanitize($html);
     }
 
     private function getConfiguration(string $type, string $promptType, Request $request): array
     {
         if ($type === 'object') {
-            return $this->configurationService->getObjectConfiguration(
-                (string) $request->get('class'),
-                (string) $request->get('field'),
-                $promptType,
-            );
+            $class = $request->get('class');
+            $field = $request->get('field');
+            if (!\is_string($class) || !\is_string($field)) {
+                return [];
+            }
+
+            return $this->configurationService->getObjectConfiguration($class, $field, $promptType);
         }
 
         if ($type === 'editable') {
-            return $this->configurationService->getEditableConfiguration(
-                (string) $request->get('areabrick'),
-                (string) $request->get('editable'),
-                $promptType,
-            );
+            $areabrick = $request->get('areabrick');
+            $editable = $request->get('editable');
+            if (!\is_string($areabrick) || !\is_string($editable)) {
+                return [];
+            }
+
+            return $this->configurationService->getEditableConfiguration($areabrick, $editable, $promptType);
         }
 
         return [];

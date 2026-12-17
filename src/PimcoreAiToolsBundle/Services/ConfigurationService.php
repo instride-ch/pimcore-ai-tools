@@ -159,7 +159,9 @@ final class ConfigurationService
         }
 
         $list = new AiFrontendConfiguration\Listing();
-        $list->setCondition('`name` LIKE ? AND `type` = ?', ['%' . $this->escapeLike($name) . '%', $type]);
+        // Exact match: the public helper always sends the full name, and a substring
+        // match would let an anonymous caller hit a different frontend configuration.
+        $list->setCondition('`name` = ? AND `type` = ?', [$name, $type]);
         $list->load();
 
         if (empty($list->getData())) {

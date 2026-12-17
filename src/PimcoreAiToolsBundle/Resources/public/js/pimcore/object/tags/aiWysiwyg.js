@@ -164,9 +164,15 @@ pimcore.object.tags.aiWysiwyg = Class.create(pimcore.object.tags.wysiwyg, {
                 var text = JSON.parse(response.responseText).result;
                 var id = JSON.parse(response.responseText).id;
 
+                if (typeof text !== 'string') {
+                    loadingMask.hide();
+                    pimcore.helpers.showNotification(t("error"), t("error"), "error");
+                    return;
+                }
+
                 Ext.Msg.confirm(
                     t("pimcore_ai_tools_prompt_change_confirm_title"),
-                    t("pimcore_ai_tools_prompt_change_confirm_intro") + ":<br><br><strong>" + text
+                    t("pimcore_ai_tools_prompt_change_confirm_intro") + ":<br><br><strong>" + Ext.util.Format.htmlEncode(text)
                         + "</strong><br><br>" + t("pimcore_ai_tools_prompt_change_confirm_message"),
                     function(btn) {
                         if (btn === 'yes') {
@@ -177,6 +183,10 @@ pimcore.object.tags.aiWysiwyg = Class.create(pimcore.object.tags.wysiwyg, {
                         loadingMask.hide();
                     }
                 );
+            },
+            failure: function(){
+                loadingMask.hide();
+                pimcore.helpers.showNotification(t("error"), t("error"), "error");
             }
         });
     },
@@ -199,9 +209,15 @@ pimcore.object.tags.aiWysiwyg = Class.create(pimcore.object.tags.wysiwyg, {
                 var text = JSON.parse(response.responseText).result;
                 var id = JSON.parse(response.responseText).id;
 
+                if (typeof text !== 'string') {
+                    loadingMask.hide();
+                    pimcore.helpers.showNotification(t("error"), t("error"), "error");
+                    return;
+                }
+
                 Ext.Msg.confirm(
                     t("pimcore_ai_tools_prompt_change_confirm_title"),
-                    t("pimcore_ai_tools_prompt_change_confirm_intro") + ":<br><strong>" + text
+                    t("pimcore_ai_tools_prompt_change_confirm_intro") + ":<br><strong>" + Ext.util.Format.htmlEncode(text)
                         + "</strong><br>" + t("pimcore_ai_tools_prompt_change_confirm_message"),
                     function(btn) {
                         if (btn === 'yes') {
@@ -212,6 +228,10 @@ pimcore.object.tags.aiWysiwyg = Class.create(pimcore.object.tags.wysiwyg, {
                         loadingMask.hide();
                     }
                 );
+            },
+            failure: function(){
+                loadingMask.hide();
+                pimcore.helpers.showNotification(t("error"), t("error"), "error");
             }
         });
     },
@@ -234,9 +254,15 @@ pimcore.object.tags.aiWysiwyg = Class.create(pimcore.object.tags.wysiwyg, {
                 var text = JSON.parse(response.responseText).result;
                 var id = JSON.parse(response.responseText).id;
 
+                if (typeof text !== 'string') {
+                    loadingMask.hide();
+                    pimcore.helpers.showNotification(t("error"), t("error"), "error");
+                    return;
+                }
+
                 Ext.Msg.confirm(
                     t("pimcore_ai_tools_prompt_change_confirm_title"),
-                    t("pimcore_ai_tools_prompt_change_confirm_intro") + ":<br><strong>" + text
+                    t("pimcore_ai_tools_prompt_change_confirm_intro") + ":<br><strong>" + Ext.util.Format.htmlEncode(text)
                         + "</strong><br>" + t("pimcore_ai_tools_prompt_change_confirm_message"),
                     function(btn) {
                         if (btn === 'yes') {
@@ -247,6 +273,10 @@ pimcore.object.tags.aiWysiwyg = Class.create(pimcore.object.tags.wysiwyg, {
                         loadingMask.hide();
                     }
                 );
+            },
+            failure: function(){
+                loadingMask.hide();
+                pimcore.helpers.showNotification(t("error"), t("error"), "error");
             }
         });
     }

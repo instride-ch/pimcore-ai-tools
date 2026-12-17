@@ -59,8 +59,8 @@ class PromptController extends Controller
             return $this->json(['error' => 'Unsupported prompt type'], Response::HTTP_FORBIDDEN);
         }
 
-        if ($text !== null && !\is_string($text)) {
-            return $this->json(['error' => 'Invalid text'], Response::HTTP_BAD_REQUEST);
+        if (($text !== null && !\is_string($text)) || ($promptType !== null && !\is_string($promptType))) {
+            return $this->json(['error' => 'Invalid request'], Response::HTTP_BAD_REQUEST);
         }
 
         if (\is_string($text) && \mb_strlen($text) > $this->maxTextLength) {
@@ -73,7 +73,13 @@ class PromptController extends Controller
         }
 
         $prompt = $configuration['prompt'] . $text;
-        $result = $this->promptService->getText($configuration['provider'], $prompt, $configuration['options']);
+
+        try {
+            $result = $this->promptService->getText($configuration['provider'], $prompt, $configuration['options']);
+        } catch (\Throwable $e) {
+            // Do not leak provider/internal exception details on the public endpoint
+            return $this->json(['error' => 'AI provider request failed'], Response::HTTP_BAD_GATEWAY);
+        }
 
         return $this->json([
             'result' => $result,
@@ -83,16 +89,21 @@ class PromptController extends Controller
 
     private function getConfiguration(string $type, string $promptType, Request $request): array
     {
+        $name = $request->get('name');
+        if (!\is_string($name)) {
+            return [];
+        }
+
         if ($type === 'frontend') {
             return $this->configurationService->getFrontendConfiguration(
-                (string) $request->get('name'),
+                $name,
                 $promptType,
             );
         }
 
         if ($type === 'frontend-refinement') {
             return $this->configurationService->getFrontendConfiguration(
-                (string) $request->get('name'),
+                $name,
                 $promptType,
                 true,
             );
