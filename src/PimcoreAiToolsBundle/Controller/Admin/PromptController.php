@@ -18,8 +18,8 @@ namespace Instride\Bundle\PimcoreAiToolsBundle\Controller\Admin;
 use Instride\Bundle\PimcoreAiToolsBundle\Services\ConfigurationService;
 use Instride\Bundle\PimcoreAiToolsBundle\Services\PromptService;
 use Pimcore\Controller\UserAwareController;
-use Symfony\Component\HtmlSanitizer\HtmlSanitizer;
-use Symfony\Component\HtmlSanitizer\HtmlSanitizerConfig;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
+use Symfony\Component\HtmlSanitizer\HtmlSanitizerInterface;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -33,11 +33,17 @@ final class PromptController extends UserAwareController
 {
     private PromptService $promptService;
     private ConfigurationService $configurationService;
+    private HtmlSanitizerInterface $wysiwygSanitizer;
 
-    public function __construct(PromptService $promptService, ConfigurationService $configurationService)
-    {
+    public function __construct(
+        PromptService $promptService,
+        ConfigurationService $configurationService,
+        #[Autowire(service: 'html_sanitizer.sanitizer.pimcore.wysiwyg_sanitizer')]
+        HtmlSanitizerInterface $wysiwygSanitizer,
+    ) {
         $this->promptService = $promptService;
         $this->configurationService = $configurationService;
+        $this->wysiwygSanitizer = $wysiwygSanitizer;
     }
 
     public function textAction(Request $request): JsonResponse
@@ -74,15 +80,13 @@ final class PromptController extends UserAwareController
 
     /**
      * Sanitize AI generated HTML before it is inserted into the WYSIWYG editor via
-     * editable.innerHTML, which executes in the admin origin. Allows safe formatting markup
-     * and strips scripts, event handlers and javascript: URLs (defence against a prompt
-     * injection steering the model to emit active content).
+     * editable.innerHTML, which executes in the admin origin (defence against a prompt
+     * injection steering the model to emit active content). Reuses Pimcore's own WYSIWYG
+     * sanitizer so the allowlist matches what Pimcore applies when the field is saved.
      */
     private function sanitizeHtml(string $html): string
     {
-        $sanitizer = new HtmlSanitizer((new HtmlSanitizerConfig())->allowSafeElements());
-
-        return $sanitizer->sanitize($html);
+        return $this->wysiwygSanitizer->sanitize($html);
     }
 
     private function getConfiguration(string $type, string $promptType, Request $request): array
