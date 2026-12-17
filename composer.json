@@ -3,6 +3,7 @@
   "type": "pimcore-bundle",
   "license": "GPL-3.0-or-later",
   "description": "AI Bundle for Pimcore",
+  "abandoned": true,
   "keywords": [
     "pimcore",
     "pimcore-bundle"
