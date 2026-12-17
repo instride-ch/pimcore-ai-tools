@@ -42,7 +42,11 @@ final class ConfigurationService
         }
 
         $list = new AiObjectConfiguration\Listing();
-        $list->setCondition('`className` LIKE ? AND `fieldName` LIKE ? AND `type` = ?', ['%' . $this->escapeLike($className) . '%', '%' . $this->escapeLike($fieldName) . '%', $type]);
+        $list->setCondition('`className` LIKE :className AND `fieldName` LIKE :fieldName AND `type` = :type', [
+            'className' => '%' . $this->escapeLike($className) . '%',
+            'fieldName' => '%' . $this->escapeLike($fieldName) . '%',
+            'type' => $type,
+        ]);
         $list->load();
 
         if (empty($list->getData())) {
@@ -82,7 +86,9 @@ final class ConfigurationService
         }
 
         $list = new AiTranslationObjectConfiguration\Listing();
-        $list->setCondition('`className` LIKE ?', ['%' . $this->escapeLike($className) . '%']);
+        $list->setCondition('`className` LIKE :className', [
+            'className' => '%' . $this->escapeLike($className) . '%',
+        ]);
         $list->load();
 
         if (empty($list->getData())) {
@@ -115,7 +121,11 @@ final class ConfigurationService
         }
 
         $list = new AiEditableConfiguration\Listing();
-        $list->setCondition('`areabrick` LIKE ? AND `editable` LIKE ? AND `type` = ?', ['%' . $this->escapeLike($areabrick) . '%', '%' . $this->escapeLike($editable) . '%', $type]);
+        $list->setCondition('`areabrick` LIKE :areabrick AND `editable` LIKE :editable AND `type` = :type', [
+            'areabrick' => '%' . $this->escapeLike($areabrick) . '%',
+            'editable' => '%' . $this->escapeLike($editable) . '%',
+            'type' => $type,
+        ]);
         $list->load();
 
         if (empty($list->getData())) {
@@ -161,7 +171,10 @@ final class ConfigurationService
         $list = new AiFrontendConfiguration\Listing();
         // Exact match: the public helper always sends the full name, and a substring
         // match would let an anonymous caller hit a different frontend configuration.
-        $list->setCondition('`name` = ? AND `type` = ?', [$name, $type]);
+        $list->setCondition('`name` = :name AND `type` = :type', [
+            'name' => $name,
+            'type' => $type,
+        ]);
         $list->load();
 
         if (empty($list->getData())) {
