@@ -16,8 +16,22 @@ final class Configuration implements ConfigurationInterface
         $this->addProvidersSection($rootNode);
         $this->addEditableSection($rootNode);
         $this->addFrontendSection($rootNode);
+        $this->addPublicSection($rootNode);
 
         return $treeBuilder;
+    }
+
+    private function addPublicSection(ArrayNodeDefinition $node): void
+    {
+        $node
+            ->children()
+                ->integerNode('public_text_max_length')
+                    ->info('Maximum length of user supplied text accepted by the public prompt endpoint.')
+                    ->defaultValue(20000)
+                    ->min(1)
+                ->end()
+            ->end()
+        ;
     }
 
     private function addProvidersSection(ArrayNodeDefinition $node): void

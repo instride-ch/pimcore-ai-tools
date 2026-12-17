@@ -92,11 +92,16 @@ const TailwindHelper = {
         body: formData,
       });
 
-      if (!response.ok) {
-        console.error(`HTTP error! Status: ${response.status}`);
+      const data = await response.json();
+
+      // On an error response show a readable message instead of rendering "undefined"
+      if (!response.ok || !data || typeof data.result !== "string") {
+        textContainer.textContent = data && data.error ? data.error : "An error occurred.";
+        modal.classList.remove("hidden");
+        this.setupModalActions(modal, textareaId);
+        return;
       }
 
-      const data = await response.json();
       textContainer.innerHTML = data.result;
       modal.classList.remove("hidden");
       this.setupModalActions(modal, textareaId);
@@ -150,11 +155,14 @@ const TailwindHelper = {
         body: formData,
       });
 
-      if (!response.ok) {
-        console.error(`HTTP error! Status: ${response.status}`);
+      const data = await response.json();
+
+      // On an error response keep the existing text instead of overwriting it with "undefined"
+      if (!response.ok || !data || typeof data.result !== "string") {
+        console.error("Refinement failed:", data && data.error ? data.error : response.status);
+        return;
       }
 
-      const data = await response.json();
       textContainer.innerHTML = data.result;
       refinementTextarea.value = "";
     } catch (error) {

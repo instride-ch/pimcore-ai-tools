@@ -103,17 +103,25 @@ export default {
       fetch('/pimcore-ai-tools/prompts/text', {
         method: 'POST',
         body: formData,
-      }).then((response) => response.json()).then((data) => {
+      }).then((response) => response.json().then((data) => ({ ok: response.ok, data }))).then(({ ok, data }) => {
+        // Remove spinner
+        addClass(this.spinner, 'uk-hidden');
+
+        // On an error response show a readable message instead of rendering "undefined"
+        if (!ok || !data || typeof data.result !== 'string') {
+          this.textContainer.textContent = (data && data.error) ? data.error : 'An error occurred.';
+          UIkit.modal(this.modal).show();
+          return;
+        }
+
         // Set result in modal and show it
         this.textContainer.innerHTML = data.result;
         UIkit.modal(this.modal).show();
 
-        // Remove spinner
-        addClass(this.spinner, 'uk-hidden');
-
         // Save result
         this.resultText = data.result;
       }).catch((error) => {
+        addClass(this.spinner, 'uk-hidden');
         console.error(error);
       });
     },

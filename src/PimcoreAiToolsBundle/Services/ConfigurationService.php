@@ -37,9 +37,17 @@ final class ConfigurationService
 
     public function getObjectConfiguration(string $className, string $fieldName, string $type): array
     {
+        if ($className === '' || $fieldName === '' || $type === '') {
+            return [];
+        }
+
         $list = new AiObjectConfiguration\Listing();
         $list->setCondition('`className` LIKE ? AND `fieldName` LIKE ? AND `type` = ?', ['%' . $this->escapeLike($className) . '%', '%' . $this->escapeLike($fieldName) . '%', $type]);
         $list->load();
+
+        if (empty($list->getData())) {
+            return [];
+        }
 
         $configuration = $list->getData()[0]->getData();
         $key = 'object' . \implode('', \array_map('ucfirst', \explode('_', $type)));
@@ -69,6 +77,10 @@ final class ConfigurationService
 
     public function getTranslationObjectConfiguration(string $className): ?array
     {
+        if ($className === '') {
+            return null;
+        }
+
         $list = new AiTranslationObjectConfiguration\Listing();
         $list->setCondition('`className` LIKE ?', ['%' . $this->escapeLike($className) . '%']);
         $list->load();
@@ -98,9 +110,17 @@ final class ConfigurationService
      */
     public function getEditableConfiguration(string $areabrick, string $editable, string $type): array
     {
+        if ($areabrick === '' || $editable === '' || $type === '') {
+            return [];
+        }
+
         $list = new AiEditableConfiguration\Listing();
         $list->setCondition('`areabrick` LIKE ? AND `editable` LIKE ? AND `type` = ?', ['%' . $this->escapeLike($areabrick) . '%', '%' . $this->escapeLike($editable) . '%', $type]);
         $list->load();
+
+        if (empty($list->getData())) {
+            return [];
+        }
 
         $configuration = $list->getData()[0]->getData();
         $key = 'editable' . \implode('', \array_map('ucfirst', \explode('_', $type)));
@@ -134,9 +154,17 @@ final class ConfigurationService
      */
     public function getFrontendConfiguration(string $name, string $type, bool $isRefineText = false): array
     {
+        if ($name === '' || $type === '') {
+            return [];
+        }
+
         $list = new AiFrontendConfiguration\Listing();
         $list->setCondition('`name` LIKE ? AND `type` = ?', ['%' . $this->escapeLike($name) . '%', $type]);
         $list->load();
+
+        if (empty($list->getData())) {
+            return [];
+        }
 
         $configuration = $list->getData()[0]->getData();
         $key = 'frontend' . \implode('', \array_map('ucfirst', \explode('_', $type)));

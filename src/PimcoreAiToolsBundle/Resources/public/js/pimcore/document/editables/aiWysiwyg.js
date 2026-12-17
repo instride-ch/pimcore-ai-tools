@@ -80,7 +80,7 @@ pimcore.document.editables.ai_wysiwyg = Class.create(pimcore.document.editables.
         pimcore.helpers.loadingShow();
 
         Ext.Ajax.request({
-            url: '/pimcore-ai-tools/prompts/text',
+            url: '/admin/pimcore-ai-tools/prompts/text',
             method: 'POST',
             params: {
                 id: this.id,
@@ -192,7 +192,7 @@ pimcore.document.editables.ai_wysiwyg = Class.create(pimcore.document.editables.
         const combined = currentMainText + "\n" + refineText;
 
         Ext.Ajax.request({
-            url: '/pimcore-ai-tools/prompts/text',
+            url: '/admin/pimcore-ai-tools/prompts/text',
             method: 'POST',
             params: {
                 id: editableId,
@@ -220,7 +220,7 @@ pimcore.document.editables.ai_wysiwyg = Class.create(pimcore.document.editables.
         pimcore.helpers.loadingShow();
 
         Ext.Ajax.request({
-            url: '/pimcore-ai-tools/prompts/text',
+            url: '/admin/pimcore-ai-tools/prompts/text',
             method: 'POST',
             params: {
                 id: this.id,
@@ -261,7 +261,7 @@ pimcore.document.editables.ai_wysiwyg = Class.create(pimcore.document.editables.
         pimcore.helpers.loadingShow();
 
         Ext.Ajax.request({
-            url: '/pimcore-ai-tools/prompts/text',
+            url: '/admin/pimcore-ai-tools/prompts/text',
             method: 'POST',
             params: {
                 id: this.id,

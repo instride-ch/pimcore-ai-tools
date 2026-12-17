@@ -1,3 +1,11 @@
 pimcore_ai_tools_admin_settings:
     resource: 'admin/settings.yaml'
     prefix: 'settings'
+
+pimcore_ai_tools_admin_prompts:
+    resource: 'admin/prompts.yaml'
+    prefix: 'prompts'
+
+pimcore_ai_tools_admin_translation:
+    resource: 'admin/translation.yaml'
+    prefix: ''

@@ -5,13 +5,14 @@ namespace Instride\Bundle\PimcoreAiToolsBundle\Controller;
 use Instride\Bundle\PimcoreAiToolsBundle\Provider\TextProviderInterface;
 use Instride\Bundle\PimcoreAiToolsBundle\Services\ConfigurationService;
 use Instride\Bundle\PimcoreAiToolsBundle\Services\PromptService;
-use Pimcore\Controller\Controller;
+use Pimcore\Controller\UserAwareController;
 use Pimcore\Model\DataObject;
 use Pimcore\Tool;
 use Locale;
 use Symfony\Component\HttpFoundation\JsonResponse;
+use Symfony\Component\HttpFoundation\Response;
 
-class TranslationController extends Controller
+class TranslationController extends UserAwareController
 {
     private ConfigurationService $configurationService;
     private PromptService $promptService;
@@ -24,6 +25,8 @@ class TranslationController extends Controller
 
     public function translateAction(int $objectId, string $className, string $toLanguage): JsonResponse
     {
+        $this->checkPermission('pimcore_ai_tools');
+
         $configuration = $this->configurationService->getTranslationObjectConfiguration($className);
         if (!$configuration) {
             return $this->jsonErrorResponse('No translation configuration found');
@@ -40,6 +43,10 @@ class TranslationController extends Controller
         $object = DataObject::getById($objectId);
         if (!$object) {
             return $this->jsonErrorResponse('Object not found');
+        }
+
+        if (!$object->isAllowed('save')) {
+            return $this->jsonErrorResponse('Not allowed to edit this object');
         }
 
         $translations = [];
@@ -73,6 +80,17 @@ class TranslationController extends Controller
 
     public function translateAllAction(int $objectId, string $className): JsonResponse
     {
+        $this->checkPermission('pimcore_ai_tools');
+
+        $object = DataObject::getById($objectId);
+        if (!$object) {
+            return new JsonResponse(['success' => false, 'message' => 'Object not found'], Response::HTTP_NOT_FOUND);
+        }
+
+        if (!$object->isAllowed('save')) {
+            return new JsonResponse(['success' => false, 'message' => 'Not allowed to edit this object'], Response::HTTP_FORBIDDEN);
+        }
+
         $validLanguages = Tool::getValidLanguages();
 
         $response = null;
