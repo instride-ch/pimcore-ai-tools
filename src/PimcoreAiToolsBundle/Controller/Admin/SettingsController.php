@@ -44,7 +44,7 @@ final class SettingsController extends UserAwareController
      */
     public function loadDefaultsAction(): JsonResponse
     {
-        $this->checkPermission('pimcore_ai');
+        $this->checkPermission('pimcore_ai_tools');
 
         $defaultsConfiguration = AiDefaultsConfiguration::getById(1);
         if (!$defaultsConfiguration instanceof AiDefaultsConfiguration) {
@@ -61,7 +61,7 @@ final class SettingsController extends UserAwareController
      */
     public function saveDefaultsAction(Request $request): JsonResponse
     {
-        $this->checkPermission('pimcore_ai');
+        $this->checkPermission('pimcore_ai_tools');
 
         $data = $request->request->all();
 
@@ -82,6 +82,8 @@ final class SettingsController extends UserAwareController
      */
     public function syncEditablesAction(): JsonResponse
     {
+        $this->checkPermission('pimcore_ai_tools');
+
         $editables = \json_decode($this->getParameter('pimcore_ai_tools.editables'), true, 512, JSON_THROW_ON_ERROR);
 
         // Get all AiEditableConfiguration from database
@@ -125,6 +127,8 @@ final class SettingsController extends UserAwareController
      */
     public function syncObjectsAction(): JsonResponse
     {
+        $this->checkPermission('pimcore_ai_tools');
+
         $classesList = new ClassDefinition\Listing();
         $classesList->setOrderKey('name');
         $classesList->setOrder('asc');
@@ -183,6 +187,8 @@ final class SettingsController extends UserAwareController
      */
     public function syncFrontendAction(): JsonResponse
     {
+        $this->checkPermission('pimcore_ai_tools');
+
         $frontend = \json_decode($this->getParameter('pimcore_ai_tools.frontend'), true, 512, JSON_THROW_ON_ERROR);
 
         // Get all AiFrontendConfiguration from database
@@ -225,6 +231,8 @@ final class SettingsController extends UserAwareController
      */
     public function editableConfigurationAction(Request $request): JsonResponse
     {
+        $this->checkPermission('pimcore_ai_tools');
+
         if ($request->get('data')) {
             Cache::clearTag('pimcore_ai_editable');
 
@@ -278,7 +286,7 @@ final class SettingsController extends UserAwareController
      */
     public function deleteTranslationObjectAction(Request $request): JsonResponse
     {
-        $this->checkPermission('pimcore_ai');
+        $this->checkPermission('pimcore_ai_tools');
 
         $data = json_decode($request->getContent(), true);
         if (!isset($data['id']) || !is_numeric($data['id'])) {
@@ -303,7 +311,7 @@ final class SettingsController extends UserAwareController
      */
     public function saveTranslationObjectAction(Request $request): JsonResponse
     {
-        $this->checkPermission('pimcore_ai');
+        $this->checkPermission('pimcore_ai_tools');
         $data = json_decode($request->getContent(), true);
 
         if (!$data || empty($data['className']) || empty($data['field'])) {
@@ -332,6 +340,8 @@ final class SettingsController extends UserAwareController
 
     public function translationObjectConfigurationAction(Request $request): JsonResponse
     {
+        $this->checkPermission('pimcore_ai_tools');
+
         if ($request->get('data')) {
             Cache::clearTag('pimcore_ai_translation_object');
 
@@ -393,6 +403,8 @@ final class SettingsController extends UserAwareController
      */
     public function objectConfigurationAction(Request $request): JsonResponse
     {
+        $this->checkPermission('pimcore_ai_tools');
+
         if ($request->get('data')) {
             Cache::clearTag('pimcore_ai_objects');
 
@@ -446,6 +458,8 @@ final class SettingsController extends UserAwareController
      */
     public function frontendConfigurationAction(Request $request): JsonResponse
     {
+        $this->checkPermission('pimcore_ai_tools');
+
         if ($request->get('data')) {
             Cache::clearTag('pimcore_ai_frontend');
 
@@ -499,6 +513,8 @@ final class SettingsController extends UserAwareController
      */
     public function getTextProvidersAction(ProviderLocator $providerLocator): JsonResponse
     {
+        $this->checkPermission('pimcore_ai_tools');
+
         $textProviders = $providerLocator->getTextProviders();
 
         $data = [];
@@ -517,6 +533,8 @@ final class SettingsController extends UserAwareController
      */
     public function getImageProvidersAction(ProviderLocator $providerLocator): JsonResponse
     {
+        $this->checkPermission('pimcore_ai_tools');
+
         $imageProviders = $providerLocator->getImageProviders();
 
         $data = [];
