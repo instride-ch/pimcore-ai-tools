@@ -80,7 +80,7 @@ pimcore.document.editables.ai_wysiwyg = Class.create(pimcore.document.editables.
         pimcore.helpers.loadingShow();
 
         Ext.Ajax.request({
-            url: '/pimcore-ai-tools/prompts/text',
+            url: (window.Routing || window.parent.Routing).generate('pimcore_ai_tools_admin_prompt_text'),
             method: 'POST',
             params: {
                 id: this.id,
@@ -93,11 +93,19 @@ pimcore.document.editables.ai_wysiwyg = Class.create(pimcore.document.editables.
             success: function(response) {
                 pimcore.helpers.loadingHide();
                 let data = JSON.parse(response.responseText);
+                if (!data || typeof data.result !== 'string') {
+                    pimcore.helpers.showNotification(t("error"), t("error"), "error");
+                    return;
+                }
                 let text = data.result;
                 let newId = data.id;
 
                 this.openCreationWindow(newId, text);
-            }.bind(this)
+            }.bind(this),
+            failure: function(){
+                pimcore.helpers.loadingHide();
+                pimcore.helpers.showNotification(t("error"), t("error"), "error");
+            }
         });
     },
 
@@ -192,7 +200,7 @@ pimcore.document.editables.ai_wysiwyg = Class.create(pimcore.document.editables.
         const combined = currentMainText + "\n" + refineText;
 
         Ext.Ajax.request({
-            url: '/pimcore-ai-tools/prompts/text',
+            url: (window.Routing || window.parent.Routing).generate('pimcore_ai_tools_admin_prompt_text'),
             method: 'POST',
             params: {
                 id: editableId,
@@ -205,12 +213,20 @@ pimcore.document.editables.ai_wysiwyg = Class.create(pimcore.document.editables.
             success: function(response) {
                 pimcore.helpers.loadingHide();
                 let data = JSON.parse(response.responseText);
+                if (!data || typeof data.result !== 'string') {
+                    pimcore.helpers.showNotification(t("error"), t("error"), "error");
+                    return;
+                }
                 let refinedText = data.result;
                 let newId = data.id || editableId;
 
                 oldWindow.close();
                 this.openCreationWindow(newId, refinedText);
-            }.bind(this)
+            }.bind(this),
+            failure: function(){
+                pimcore.helpers.loadingHide();
+                pimcore.helpers.showNotification(t("error"), t("error"), "error");
+            }
         });
     },
 
@@ -220,7 +236,7 @@ pimcore.document.editables.ai_wysiwyg = Class.create(pimcore.document.editables.
         pimcore.helpers.loadingShow();
 
         Ext.Ajax.request({
-            url: '/pimcore-ai-tools/prompts/text',
+            url: (window.Routing || window.parent.Routing).generate('pimcore_ai_tools_admin_prompt_text'),
             method: 'POST',
             params: {
                 id: this.id,
@@ -233,13 +249,17 @@ pimcore.document.editables.ai_wysiwyg = Class.create(pimcore.document.editables.
             success: function(response) {
                 pimcore.helpers.loadingHide();
                 let data = JSON.parse(response.responseText);
+                if (!data || typeof data.result !== 'string') {
+                    pimcore.helpers.showNotification(t("error"), t("error"), "error");
+                    return;
+                }
                 let text = data.result;
                 let newId = data.id;
 
                 Ext.Msg.confirm(
                   t("pimcore_ai_tools_prompt_change_confirm_title"),
                   t("pimcore_ai_tools_prompt_change_confirm_intro") +
-                  ":<br><br><strong>" + text + "</strong><br><br>" +
+                  ":<br><br><strong>" + Ext.util.Format.htmlEncode(text) + "</strong><br><br>" +
                   t("pimcore_ai_tools_prompt_change_confirm_message"),
                   function(btn) {
                       if (btn === 'yes') {
@@ -251,7 +271,11 @@ pimcore.document.editables.ai_wysiwyg = Class.create(pimcore.document.editables.
                       }
                   }
                 );
-            }.bind(this)
+            }.bind(this),
+            failure: function(){
+                pimcore.helpers.loadingHide();
+                pimcore.helpers.showNotification(t("error"), t("error"), "error");
+            }
         });
     },
 
@@ -261,7 +285,7 @@ pimcore.document.editables.ai_wysiwyg = Class.create(pimcore.document.editables.
         pimcore.helpers.loadingShow();
 
         Ext.Ajax.request({
-            url: '/pimcore-ai-tools/prompts/text',
+            url: (window.Routing || window.parent.Routing).generate('pimcore_ai_tools_admin_prompt_text'),
             method: 'POST',
             params: {
                 id: this.id,
@@ -274,13 +298,17 @@ pimcore.document.editables.ai_wysiwyg = Class.create(pimcore.document.editables.
             success: function(response) {
                 pimcore.helpers.loadingHide();
                 let data = JSON.parse(response.responseText);
+                if (!data || typeof data.result !== 'string') {
+                    pimcore.helpers.showNotification(t("error"), t("error"), "error");
+                    return;
+                }
                 let text = data.result;
                 let newId = data.id;
 
                 Ext.Msg.confirm(
                   t("pimcore_ai_tools_prompt_change_confirm_title"),
                   t("pimcore_ai_tools_prompt_change_confirm_intro") +
-                  ":<br><br><strong>" + text + "</strong><br><br>" +
+                  ":<br><br><strong>" + Ext.util.Format.htmlEncode(text) + "</strong><br><br>" +
                   t("pimcore_ai_tools_prompt_change_confirm_message"),
                   function(btn) {
                       if (btn === 'yes') {
@@ -292,7 +320,11 @@ pimcore.document.editables.ai_wysiwyg = Class.create(pimcore.document.editables.
                       }
                   }
                 );
-            }.bind(this)
+            }.bind(this),
+            failure: function(){
+                pimcore.helpers.loadingHide();
+                pimcore.helpers.showNotification(t("error"), t("error"), "error");
+            }
         });
     },
 

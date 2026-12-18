@@ -3,6 +3,7 @@
   "type": "pimcore-bundle",
   "license": "GPL-3.0-or-later",
   "description": "AI Bundle for Pimcore",
+  "abandoned": true,
   "keywords": [
     "pimcore",
     "pimcore-bundle"
@@ -20,6 +21,7 @@
   "require": {
     "php": ">=8.2",
     "pimcore/pimcore": "^11",
+    "symfony/html-sanitizer": "^6.4 || ^7.0",
     "openai-php/client": "^v0.10",
     "ferranfg/midjourney-php": "^v2.2"
   },

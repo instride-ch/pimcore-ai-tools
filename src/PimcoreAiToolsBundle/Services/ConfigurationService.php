@@ -37,9 +37,21 @@ final class ConfigurationService
 
     public function getObjectConfiguration(string $className, string $fieldName, string $type): array
     {
+        if ($className === '' || $fieldName === '' || $type === '') {
+            return [];
+        }
+
         $list = new AiObjectConfiguration\Listing();
-        $list->setCondition('`className` LIKE "%' . $className . '%" AND `fieldName` LIKE "%' . $fieldName . '%" AND `type` = "' . $type . '"');
+        $list->setCondition('`className` LIKE :className AND `fieldName` LIKE :fieldName AND `type` = :type', [
+            'className' => '%' . $this->escapeLike($className) . '%',
+            'fieldName' => '%' . $this->escapeLike($fieldName) . '%',
+            'type' => $type,
+        ]);
         $list->load();
+
+        if (empty($list->getData())) {
+            return [];
+        }
 
         $configuration = $list->getData()[0]->getData();
         $key = 'object' . \implode('', \array_map('ucfirst', \explode('_', $type)));
@@ -69,8 +81,14 @@ final class ConfigurationService
 
     public function getTranslationObjectConfiguration(string $className): ?array
     {
+        if ($className === '') {
+            return null;
+        }
+
         $list = new AiTranslationObjectConfiguration\Listing();
-        $list->setCondition('`className` LIKE "%' . $className . '%"');
+        $list->setCondition('`className` LIKE :className', [
+            'className' => '%' . $this->escapeLike($className) . '%',
+        ]);
         $list->load();
 
         if (empty($list->getData())) {
@@ -98,9 +116,21 @@ final class ConfigurationService
      */
     public function getEditableConfiguration(string $areabrick, string $editable, string $type): array
     {
+        if ($areabrick === '' || $editable === '' || $type === '') {
+            return [];
+        }
+
         $list = new AiEditableConfiguration\Listing();
-        $list->setCondition('`areabrick` LIKE "%' . $areabrick . '%" AND `editable` LIKE "%' . $editable . '%" AND `type` = "' . $type . '"');
+        $list->setCondition('`areabrick` LIKE :areabrick AND `editable` LIKE :editable AND `type` = :type', [
+            'areabrick' => '%' . $this->escapeLike($areabrick) . '%',
+            'editable' => '%' . $this->escapeLike($editable) . '%',
+            'type' => $type,
+        ]);
         $list->load();
+
+        if (empty($list->getData())) {
+            return [];
+        }
 
         $configuration = $list->getData()[0]->getData();
         $key = 'editable' . \implode('', \array_map('ucfirst', \explode('_', $type)));
@@ -134,9 +164,22 @@ final class ConfigurationService
      */
     public function getFrontendConfiguration(string $name, string $type, bool $isRefineText = false): array
     {
+        if ($name === '' || $type === '') {
+            return [];
+        }
+
         $list = new AiFrontendConfiguration\Listing();
-        $list->setCondition('`name` LIKE "%' . $name . '%" AND `type` = "' . $type . '"');
+        // Exact match: the public helper always sends the full name, and a substring
+        // match would let an anonymous caller hit a different frontend configuration.
+        $list->setCondition('`name` = :name AND `type` = :type', [
+            'name' => $name,
+            'type' => $type,
+        ]);
         $list->load();
+
+        if (empty($list->getData())) {
+            return [];
+        }
 
         $configuration = $list->getData()[0]->getData();
         $key = 'frontend' . \implode('', \array_map('ucfirst', \explode('_', $type)));
@@ -165,6 +208,14 @@ final class ConfigurationService
             'prompt' => $configuration['prompt'],
             'options' => $optionsArray,
         ];
+    }
+
+    /**
+     * Escape LIKE wildcards (%, _) and the escape char so user input is matched literally.
+     */
+    private function escapeLike(string $value): string
+    {
+        return \addcslashes($value, '\\%_');
     }
 
     private function getOptionsArray(?string $optionsString = null): ?array

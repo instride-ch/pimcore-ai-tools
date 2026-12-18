@@ -92,12 +92,20 @@ const TailwindHelper = {
         body: formData,
       });
 
-      if (!response.ok) {
-        console.error(`HTTP error! Status: ${response.status}`);
+      const data = await response.json().catch(() => null);
+
+      // On an error response show a readable message instead of rendering "undefined".
+      // Mark the error state so Accept/refinement do not treat the message as content.
+      if (!response.ok || !data || typeof data.result !== "string") {
+        textContainer.dataset.aiError = "1";
+        textContainer.textContent = data && data.error ? data.error : "An error occurred.";
+        modal.classList.remove("hidden");
+        this.setupModalActions(modal, textareaId);
+        return;
       }
 
-      const data = await response.json();
-      textContainer.innerHTML = data.result;
+      delete textContainer.dataset.aiError;
+      textContainer.textContent = data.result;
       modal.classList.remove("hidden");
       this.setupModalActions(modal, textareaId);
     } catch (error) {
@@ -116,8 +124,9 @@ const TailwindHelper = {
 
     cancelButton?.addEventListener("click", () => this.closeModal(modal));
     acceptButton?.addEventListener("click", () => {
-      if (textarea && textContainer) {
-        textarea.value = textContainer.innerHTML;
+      // Do not copy an error message (error state) into the user's textarea
+      if (textarea && textContainer && textContainer.dataset.aiError !== "1") {
+        textarea.value = textContainer.textContent;
       }
       this.closeModal(modal);
     });
@@ -129,7 +138,14 @@ const TailwindHelper = {
 
   async handleRefinement(textareaId, textContainer, promptType, aiToolsId, refinementTextarea) {
     const loadingOverlay = document.querySelector("#modal-loading-overlay");
-    const mainText = textContainer.innerHTML;
+
+    // The container currently shows an error message, not a result: nothing to refine
+    if (textContainer.dataset.aiError === "1") {
+      this.showWarningAlert();
+      return;
+    }
+
+    const mainText = textContainer.textContent;
     const refineText = refinementTextarea.value.trim();
 
     if (!refineText) {
@@ -150,12 +166,15 @@ const TailwindHelper = {
         body: formData,
       });
 
-      if (!response.ok) {
-        console.error(`HTTP error! Status: ${response.status}`);
+      const data = await response.json().catch(() => null);
+
+      // On an error response keep the existing text instead of overwriting it with "undefined"
+      if (!response.ok || !data || typeof data.result !== "string") {
+        console.error("Refinement failed:", data && data.error ? data.error : response.status);
+        return;
       }
 
-      const data = await response.json();
-      textContainer.innerHTML = data.result;
+      textContainer.textContent = data.result;
       refinementTextarea.value = "";
     } catch (error) {
       console.error("Error refining text:", error);

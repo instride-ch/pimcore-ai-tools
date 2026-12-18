@@ -33,12 +33,13 @@ document.addEventListener(pimcore.events.postOpenObject, (event) => {
         text: `${t("pimcore_ai_tools_object_translate_to")} ${lang}`,
         iconCls: flagIconCls,
         handler: function () {
-          const url = `/pimcore-ai-tools/translate/${objectId}/${className}/${lang}`;
+          const url = Routing.generate('pimcore_ai_tools_translation', { objectId: objectId, className: className, toLanguage: lang });
 
           fetch(url, {
             method: "POST",
             headers: {
               "Content-Type": "application/json",
+              "X-pimcore-csrf-token": pimcore.settings["csrfToken"],
             },
           })
             .then(response => response.json())
@@ -58,12 +59,13 @@ document.addEventListener(pimcore.events.postOpenObject, (event) => {
       text: t("pimcore_ai_tools_object_translate_all"),
       iconCls: "pimcore_icon_world",
       handler: function () {
-        const url = `/pimcore-ai-tools/translate-all/${objectId}/${className}`;
+        const url = Routing.generate('pimcore_ai_tools_translation_all', { objectId: objectId, className: className });
 
         fetch(url, {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
+            "X-pimcore-csrf-token": pimcore.settings["csrfToken"],
           },
         })
           .then(response => response.json())

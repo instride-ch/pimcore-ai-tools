@@ -62,5 +62,6 @@ final class PimcoreAiToolsExtension extends Extension
 
         $container->setParameter('pimcore_ai_tools.editables', \json_encode($editables, JSON_THROW_ON_ERROR));
         $container->setParameter('pimcore_ai_tools.frontend', \json_encode($frontend, JSON_THROW_ON_ERROR));
+        $container->setParameter('pimcore_ai_tools.public_text_max_length', $config['public_text_max_length']);
     }
 }
